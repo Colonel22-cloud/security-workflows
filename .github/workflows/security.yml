@@ -87,16 +87,19 @@ jobs:
       - name: Hadolint (если есть Dockerfile)
         if: hashFiles('Dockerfile') != ''
         run: |
-          curl -sSfL -o /usr/local/bin/hadolint             https://github.com/hadolint/hadolint/releases/download/v2.13.1/hadolint-Linux-x86_64
+          curl -sSfL -o /usr/local/bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
           chmod +x /usr/local/bin/hadolint
           hadolint Dockerfile
 
       - name: Trivy config + fs (если есть Dockerfile)
         if: hashFiles('Dockerfile') != ''
-        run: |
-           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.58.2
-           trivy config --exit-code 1 --quiet .
-           trivy fs --scanners vuln,config --exit-code 1 --quiet .
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,config
+          exit-code: 1
+
 
       - name: Итоговая сводка
         if: always()
