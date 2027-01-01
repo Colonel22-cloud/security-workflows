@@ -94,10 +94,9 @@ jobs:
       - name: Trivy config + fs (если есть Dockerfile)
         if: hashFiles('Dockerfile') != ''
         run: |
-          curl -sSfL -o /tmp/trivy.tar.gz             https://github.com/aquasecurity/trivy/releases/download/v0.58.0/trivy_0.58.0_Linux-64bit.tar.gz
-          tar -xzf /tmp/trivy.tar.gz -C /usr/local/bin trivy
-          trivy config --exit-code 1 --quiet .
-          trivy fs --scanners vuln,config --exit-code 1 --quiet .
+           curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin v0.58.2
+           trivy config --exit-code 1 --quiet .
+           trivy fs --scanners vuln,config --exit-code 1 --quiet .
 
       - name: Итоговая сводка
         if: always()
