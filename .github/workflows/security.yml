@@ -37,7 +37,7 @@ on:
 
 permissions:
   contents: read
-
+  security-events: write
 jobs:
   security:
     runs-on: ubuntu-latest
@@ -99,7 +99,14 @@ jobs:
           scan-ref: .
           scanners: vuln,config
           exit-code: 1
-
+          format: sarif
+          output: trivy-results.sarif
+      - name: Загрузка SARIF в Security tab
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy
 
       - name: Итоговая сводка
         if: always()
